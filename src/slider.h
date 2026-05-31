@@ -41,7 +41,7 @@ public:
         // 1. Set OpMode to Homing
         epos.setOpMode(Homing);
         epos.SetHomePosition(homeTicks);
-        epos.setHomingMethod(HomingMethod::CurrentThresholdPositive);
+        epos.setHomingMethod(HomingMethod::CurrentThresholdNegative);
 
         epos.setEnable(true);
         epos.startHoming();

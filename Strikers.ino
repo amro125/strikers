@@ -15,27 +15,20 @@ bool stringComplete = false;    // Setting this flag will start processing of re
 void setup() {
     Serial.begin(115200);
     delay(5000);
-    Serial.println("RAW A: setup begin"); Serial.flush();
 
     LOG_LOG("Initializing Shimon's Strikers...");
     inputString.reserve(10);
 
-    Serial.println("RAW B: about to createInstance"); Serial.flush();
     pController = StrikerController::createInstance();
-    Serial.println("RAW C: createInstance returned"); Serial.flush();
 
-    Serial.println("RAW D: about to init"); Serial.flush();
     int err = pController->init(MotorSpec::EC45_SLIDER, EC45);
-    Serial.print("RAW E: init returned "); Serial.println(err); Serial.flush();
     if (err != 0) {
         LOG_ERROR("Controller Init failed");
         return;
     }
 
     LOG_LOG("Successfully Initialized! Controller Starting...");
-    Serial.println("RAW F: about to start"); Serial.flush();
     pController->start();
-    Serial.println("RAW G: start returned"); Serial.flush();
     delay(75);
     LOG_LOG("Listening for commands...");
 }

@@ -310,7 +310,6 @@ int Epos4::readObj(_WORD index, _BYTE subIndex, _DWORD* answer) {
 }
 
 int Epos4::writeObj(_WORD index, _BYTE subIndex, _DWORD param) {
-    Serial.print("RAW writeObj: enter node="); Serial.print(m_uiNodeID); Serial.print(" idx="); Serial.print(index, HEX); Serial.print(" timeout="); Serial.println(m_ulTimeout_ms); Serial.flush();
 
     // EPOS4 Communication Guide (2021-03) -> 3.4
     // EPOS4 Application Notes (2021-03) -> 5.4
@@ -327,25 +326,20 @@ int Epos4::writeObj(_WORD index, _BYTE subIndex, _DWORD param) {
     m_txMsg.data[6] = (param & 0xFF0000) >> 16;
     m_txMsg.data[7] = (param & 0xFF000000) >> 24;
 
-    Serial.println("RAW writeObj: about to writeMessage"); Serial.flush();
     int n = CanBus.writeMessage(&m_txMsg);
-    Serial.print("RAW writeObj: writeMessage returned "); Serial.println(n); Serial.flush();
     if (n != 8) {
         LOG_ERROR("CanBus WriteMessage failed. Wrote %i bytes instead of %i bytes", 8);
         return -1;
     }
 
-    Serial.println("RAW writeObj: entering wait loop"); Serial.flush();
     auto waitTime = millis();
     while (m_bSDOBusy) {
         // LOG_LOG("sdo busy");
         delay(1);
         if (m_ulTimeout_ms > 0 && ((millis() - waitTime) > m_ulTimeout_ms)) {
-            Serial.println("RAW writeObj: timeout fired"); Serial.flush();
             return -2;
         }
     }
-    Serial.println("RAW writeObj: response received"); Serial.flush();
 
     /* check for error code */
     if (m_rxMsg.data[0] == 0x80) {

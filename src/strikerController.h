@@ -26,14 +26,11 @@ public:
     Error_t initMotors(MotorSpec sliderSpec, MotorSpec strikerSpec) {
         //if (m_simulatorMode) return kNoError;
 
-        Serial.println("RAW initMotors: enter"); Serial.flush();
 
         // Initialize all motors
-        // for (int i = 1; i <= NUM_SLIDERS; ++i) m_slider[i].init(i, sliderSpec);   // TEMP: slider init disabled while slider EPOS4s go CAN-passive
+        for (int i = 1; i <= NUM_SLIDERS; ++i) m_slider[i].init(i, sliderSpec);   // TEMP: slider init disabled while slider EPOS4s go CAN-passive
         for (int i = NUM_SLIDERS + 1; i <= NUM_MOTORS; ++i) {
-            Serial.print("RAW initMotors: about to init striker "); Serial.println(i); Serial.flush();
             m_striker[i].init(i, strikerSpec);
-            Serial.print("RAW initMotors: returned from striker "); Serial.println(i); Serial.flush();
         }
 
         LOG_LOG("Starting Striker Homing...");
@@ -62,23 +59,18 @@ public:
 
     Error_t init(MotorSpec spec1, MotorSpec spec2, bool bInitCAN = true) {
         int err = 0;
-        Serial.println("RAW init: enter"); Serial.flush();
 
         if (bInitCAN) {
-            Serial.println("RAW init: about to CanBus.begin"); Serial.flush();
             if (!CanBus.begin(CAN_BAUD_1000K, CAN_STD_FORMAT)) {
                 LOG_ERROR("CAN open failed");
                 return kFileOpenError;
             }
-            Serial.println("RAW init: CanBus.begin OK"); Serial.flush();
 
             CanBus.attachRxInterrupt(canRxHandle);
-            Serial.println("RAW init: attachRxInterrupt OK"); Serial.flush();
         }
 
         RPDOTimer.setPeriod(PDO_RATE * 1000);
         RPDOTimer.attachInterrupt(RPDOTimerIRQHandler);
-        Serial.println("RAW init: RPDOTimer configured, calling initMotors"); Serial.flush();
 
         // faultClearTimer.setPeriod(CLEAR_FAULT_TIMER_INTERVAL * 1000);
         // faultClearTimer.attachInterrupt(clearFaultTimerIRQHandler);
@@ -245,7 +237,7 @@ public:
 
     Error_t enablePDO(bool bEnable = true) {
         // Sliders: skipped while slider init is disabled (would hang on uninitialized Epos4 with timeout=0)
-        // for (int i = 1; i <= NUM_SLIDERS; ++i) m_slider[i].enablePDO(bEnable);
+        for (int i = 1; i <= NUM_SLIDERS; ++i) m_slider[i].enablePDO(bEnable);
         for (int i = NUM_SLIDERS + 1; i <= NUM_MOTORS; ++i) {
             Error_t e = m_striker[i].enablePDO(bEnable);
             if (e != kNoError) LOG_ERROR("enablePDO striker %i failed: %i", i, e);
@@ -255,7 +247,7 @@ public:
 
     Error_t enableStrikers(bool bEnable = true) {
         // Sliders: skipped while slider init is disabled
-        // for (int i = 1; i <= NUM_SLIDERS; ++i) m_slider[i].enable(bEnable);
+        for (int i = 1; i <= NUM_SLIDERS; ++i) m_slider[i].enable(bEnable);
         for (int i = NUM_SLIDERS + 1; i <= NUM_MOTORS; ++i) {
             Error_t e = m_striker[i].enable(bEnable);
             if (e != kNoError) LOG_ERROR("enable striker %i failed: %i", i, e);

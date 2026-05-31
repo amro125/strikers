@@ -28,9 +28,7 @@ public:
     }
 
     Error_t init(int iNodeId, MotorSpec spec) {
-        Serial.print("RAW Striker::init enter node="); Serial.println(iNodeId); Serial.flush();
         int err = epos.init(iNodeId, spec, kStrikerDirection[iNodeId], 2000);
-        Serial.print("RAW Striker::init epos.init returned "); Serial.println(err); Serial.flush();
         if (err != 0) {
             LOG_ERROR("Epos init failed for node id: %i", iNodeId);
             return kSetValueError;

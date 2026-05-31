@@ -9,7 +9,7 @@
 #define NUM_SLIDERS 2
 #define NUM_MOTORS NUM_SLIDERS + NUM_STRIKERS
 
-const int kStrikerDirection[9] = { 0, 0, 1, 1, 0, 1, 1, 1, 0 }; // 0 is normal, 1 is flipped, idx 0 is dummy
+const int kStrikerDirection[9] = { 0, 0, 0, 0, 0, 0, 0, 0, 0 }; // 0 is normal, 1 is flipped, idx 0 is dummy (idx = nodeID; strikers are nodes 3..6)
 
 #define HOME_POSITION 25 // Deg
 
